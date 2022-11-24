@@ -63,7 +63,7 @@ Then you may get this plot,
 
 ![](https://github.com/lynceuslq/rvis-sbol/blob/main/example/Rplot08.png)
 
-###Demonstrate gene regulation networks
+### Demonstrate gene regulation networks
 `geom_repression()` and `geom_activation` allow you apply genetic regulations to your graphs, yet, the data frame you feed those function can be a little different. The `xmin` in `aes()` options for regulation geoms should be the position of donor of regulation signals and `xmax` for the receptor elements. Therefore, a data frame indicating genetic regulations may look like this:
 
 ![](https://github.com/lynceuslq/rvis-sbol/blob/main/example/regulation_datatype.png)
@@ -94,3 +94,24 @@ And below is the figure you may get,
 
 Please note that here we engaged `geom_text_repel()` from ggrepel package to label those promoters and you can also apply this useful functions to label other features.
 
+### Apply the layers of genetic features to the plots of other analyses
+The elements of Rvis-sbol was designed to fit in any plots of genomics and synthetic biology as annotations. Here, I use RNAP flux analysis on the synthetic genetic circuits as an example. The RNAP flux data was obtained from the article by Borujeni 2020, in which RNAP flux was characterised from transcription profiles of RNA-seq. The example data can be found in the example directory as "RNAP_flux_profile.tsv". You can use the codes below to align  rvis-sbol features and RNAP flux profile by positions on the plasmid.
+```{r}
+plot2 <- read.table(file="RNAP_flux_profile.tsv", header=T, sep = "\t")
+post=-round(max(plot2$value) / 10)
+ggplot(plot2) + geom_line(aes(x=loci , y=value, color=label), show.legend = F) + 
+  facet_wrap(~label, ncol=1, scales = "free_y") +
+   geom_cds(data = subset(gene_tab_plot, type =="gene" & chr == "0x41v70"), aes(xmin=start, xmax=end, y=post, group = gene, label = gene , fill =gene), h =0.01, show.legend = F) +
+    geom_promoter(data = subset(gene_tab_plot, type =="promoter" & chr == "0x41v70"), aes(x=start, y=post, label = gene, col = gene), fontsize=2, r = 0.01, show.legend = F) +
+   geom_text_repel(data = subset(gene_tab_plot, type =="promoter" & chr == "0x41v70"), aes(x=start, y=post*1.5, label = gene), check_overlap = F, show.legend = F, size=2, nudge_y = -0.05, angle = 0, segment.color = 'grey')
+```
+Then you may get this plot,
+
+![](https://github.com/lynceuslq/rvis-sbol/blob/main/example/Rplot10.png)
+
+
+### Acknowledgment 
+Lots of thanks to gggenes package, which gave me the idea to develop the package for better visualisation of data analyses of synthetic biology. And huge thanks to the study Borujeni 2020 from Voigt lab, from which I adapted circuit designs and RNA-seq datasets. 
+
+### Citation
+It is such an honour for me if you find rvis-sbol helpful in your work, please just cite this page and recommend it to your friends and colleagues. 
