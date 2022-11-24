@@ -18,4 +18,14 @@ Notice: The package is still under development to demonstrate more cellular comp
 
 ## Manual
 
+### Drawing genomic features and regulation units according to their loci
+First of all, you need to prepare a data frame containing the information of features and regulations to plot. Usually, those information can be extracted from a GFF, GTF or GB file, or you can build from your own designs. A data frame for rvis-sbol to plot may look like this picture below, 
 
+![](https://github.com/lynceuslq/rvis-sbol/blob/main/example/datatype.png)
+
+which can be extracted from off file in the example directory with the codes below,
+```{r}
+gff_file <- read.table("induction.cir.gff", header=F, sep="\t")
+gene_tab_plot <- subset(gff.proc.func(gff_file))
+gene_tab_plot <- gene_tab_plot[,c(2:5,7)]
+```
